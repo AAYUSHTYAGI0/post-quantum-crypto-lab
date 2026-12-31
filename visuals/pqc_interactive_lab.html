@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post-Quantum Cryptography Interactive Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #7dd3fc;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #334155;
+      --secondary-foreground: #f1f5f9;
+      --accent: #10b981;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f8fafc;
+        --card: #ffffff;
+        --border: #cbd5e1;
+        --foreground: #0f172a;
+        --muted-foreground: #475569;
+        --code-foreground: #0369a1;
+        --primary: #2563eb;
+        --primary-foreground: #ffffff;
+        --secondary: #e2e8f0;
+        --secondary-foreground: #0f172a;
+        --accent: #059669;
+        --success: #16a34a;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    [role="tab"] {
+      position: relative;
+      flex: none;
+      white-space: nowrap;
+    }
+    [role="tab"][aria-selected="true"] {
+      color: var(--primary);
+    }
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--primary);
+    }
+    .tab-scroller {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-scroller::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Header -->
+    <header class="space-y-1">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">Post-Quantum Cryptography Visual Lab</h1>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">
+          Interactive Explorer
+        </span>
+      </div>
+      <p class="text-sm text-[var(--muted-foreground)]">
+        Play with the four core mechanisms behind quantum threats and post-quantum replacements.
+      </p>
+    </header>
+
+    <!-- Accessible Tabs -->
+    <section aria-label="PQC Visual Simulators">
+      <div role="tablist" aria-label="Cryptography concepts" class="tab-scroller flex border-b border-[var(--border)] gap-1">
+        <button type="button" role="tab" id="tab-shor" aria-selected="true" tabindex="0"
+          class="px-3.5 py-2.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
+          1. Shor's Cycle
+        </button>
+        <button type="button" role="tab" id="tab-lattice" aria-selected="false" tabindex="-1"
+          class="px-3.5 py-2.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
+          2. Lattices &amp; LWE
+        </button>
+        <button type="button" role="tab" id="tab-merkle" aria-selected="false" tabindex="-1"
+          class="px-3.5 py-2.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
+          3. Merkle Tree
+        </button>
+        <button type="button" role="tab" id="tab-hybrid" aria-selected="false" tabindex="-1"
+          class="px-3.5 py-2.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
+          4. Hybrid Security
+        </button>
+      </div>
+
+      <!-- Panel 1: Shor's Period Finding -->
+      <div role="tabpanel" id="panel-shor" aria-labelledby="tab-shor" class="pt-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="space-y-1">
+            <h2 class="text-base font-semibold">Why Quantum Computers Break RSA: Hidden Periods</h2>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              Pick a semiprime <code class="font-mono text-[var(--code-foreground)]">n = p × q</code> and a base <code class="font-mono text-[var(--code-foreground)]">a</code>. Watch <code class="font-mono text-[var(--code-foreground)]">aˣ mod n</code> repeat every <strong>r</strong> steps—Shor's algorithm uses quantum interference to jump straight to <strong>r</strong> and factor <strong>n</strong>.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 text-sm">
+            <label class="flex items-center gap-2">
+              <span class="text-[var(--muted-foreground)]">Modulus n:</span>
+              <select id="shor-n" class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-sm font-mono">
+                <option value="15">15 (3 × 5)</option>
+                <option value="21">21 (3 × 7)</option>
+                <option value="33">33 (3 × 11)</option>
+                <option value="35" selected>35 (5 × 7)</option>
+                <option value="55">55 (5 × 11)</option>
+                <option value="77">77 (7 × 11)</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-2">
+              <span class="text-[var(--muted-foreground)]">Base a:</span>
+              <select id="shor-a" class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-sm font-mono"></select>
+            </label>
+          </div>
+
+          <div id="shor-result" class="text-sm rounded-lg px-3.5 py-2.5 border border-[var(--border)] bg-[var(--background)] font-mono"></div>
+
+          <div class="w-full overflow-x-auto">
+            <svg id="shor-svg" viewBox="0 0 640 220" class="w-full h-auto min-w-[420px]" role="img" aria-label="Plot of a to the x mod n showing repeating period"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Lattices & LWE Clock -->
+      <div role="tabpanel" id="panel-lattice" aria-labelledby="tab-lattice" hidden class="pt-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 2D Lattice Canvas -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="space-y-1">
+              <h2 class="text-base font-semibold">Good vs. Bad Lattice Basis</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Click anywhere on the grid! Both bases generate the <strong>exact same dots</strong>—try seeing which arrows make finding the nearest dot easy.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="basis-good" class="text-xs px-3 py-1.5 rounded-md font-medium border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+                Good Basis (Private)
+              </button>
+              <button type="button" id="basis-bad" class="text-xs px-3 py-1.5 rounded-md font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">
+                Bad Basis (Public)
+              </button>
+            </div>
+            <div class="w-full">
+              <canvas id="lattice-canvas" width="380" height="270" class="w-full h-auto rounded-lg border border-[var(--border)] cursor-crosshair"></canvas>
+            </div>
+            <p id="lattice-readout" class="text-xs font-mono text-[var(--muted-foreground)]">
+              Click a target point to compare rounding error.
+            </p>
+          </div>
+
+          <!-- LWE Mod-97 Clock -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="space-y-1">
+              <h2 class="text-base font-semibold">LWE Decryption Clock (mod 97)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                After <code class="font-mono text-[var(--code-foreground)]">A·s·r</code> cancels, Alice sees only <code class="font-mono text-[var(--code-foreground)]">m·48 + noise</code>. Push noise past ±24 to see decryption flip!
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <span class="text-[var(--muted-foreground)]">Secret bit:</span>
+              <button type="button" id="lwe-bit-0" class="px-3 py-1 rounded-md border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-mono cursor-pointer">Bit 0 (target 0)</button>
+              <button type="button" id="lwe-bit-1" class="px-3 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono cursor-pointer">Bit 1 (target 48)</button>
+            </div>
+
+            <label class="block text-xs space-y-1">
+              <span class="flex justify-between">
+                <span class="text-[var(--muted-foreground)]">Total noise term (eᵀ·r):</span>
+                <span id="lwe-noise-val" class="font-mono tabular-nums font-medium">+3</span>
+              </span>
+              <input id="lwe-noise" type="range" min="-35" max="35" value="3" class="w-full accent-[var(--primary)]" />
+            </label>
+
+            <div class="flex justify-center">
+              <svg id="lwe-clock" viewBox="0 0 240 220" class="w-56 h-auto" role="img" aria-label="Mod 97 clock diagram for LWE decoding"></svg>
+            </div>
+
+            <div id="lwe-status" class="text-xs font-mono px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3: Merkle Tree Signatures -->
+      <div role="tabpanel" id="panel-merkle" aria-labelledby="tab-merkle" hidden class="pt-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="space-y-1">
+            <h2 class="text-base font-semibold">Merkle Tree Multi-Time Hash Signatures</h2>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              Click any one-time leaf key (<code class="font-mono text-[var(--code-foreground)]">PK0</code>–<code class="font-mono text-[var(--code-foreground)]">PK7</code>) below. Only the <strong>3 highlighted sibling hashes</strong> are needed to prove it belongs to the single 32-byte Root Hash!
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2" id="merkle-buttons"></div>
+
+          <div class="w-full overflow-x-auto">
+            <svg id="merkle-svg" viewBox="0 0 640 240" class="w-full h-auto min-w-[460px]" role="img" aria-label="Interactive 8-leaf Merkle tree authentication path"></svg>
+          </div>
+
+          <div id="merkle-info" class="text-xs sm:text-sm font-mono rounded-lg px-3.5 py-2.5 border border-[var(--border)] bg-[var(--background)]"></div>
+        </div>
+      </div>
+
+      <!-- Panel 4: Hybrid Key Exchange -->
+      <div role="tabpanel" id="panel-hybrid" aria-labelledby="tab-hybrid" hidden class="pt-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="space-y-1">
+            <h2 class="text-base font-semibold">Why Hybrid Cryptography? (X25519 + ML-KEM-768)</h2>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              Toggle attack scenarios below to see how combining classical and post-quantum secrets via <code class="font-mono text-[var(--code-foreground)]">HKDF-SHA256</code> protects your session key unless <strong>both</strong> fail simultaneously.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-start gap-3 p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+              <input type="checkbox" id="break-x25519" class="mt-0.5 accent-[var(--primary)]" />
+              <span class="text-sm">
+                <strong class="block">Quantum Attack Breaks X25519</strong>
+                <span class="text-xs text-[var(--muted-foreground)]">Shor's algorithm recovers the classical shared secret.</span>
+              </span>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+              <input type="checkbox" id="break-mlkem" class="mt-0.5 accent-[var(--primary)]" />
+              <span class="text-sm">
+                <strong class="block">Surprise Flaw Breaks ML-KEM-768</strong>
+                <span class="text-xs text-[var(--muted-foreground)]">Hypothetical future breakthrough recovers the lattice secret.</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-sm" id="hybrid-diagram">
+            <div id="box-x25519" class="rounded-lg border border-[var(--border)] p-3.5 space-y-1">
+              <div class="text-xs uppercase tracking-wide text-[var(--muted-foreground)]">Classical (32 B)</div>
+              <div class="font-semibold font-mono">X25519</div>
+              <div id="state-x25519" class="text-xs font-medium"></div>
+            </div>
+            <div id="box-mlkem" class="rounded-lg border border-[var(--border)] p-3.5 space-y-1">
+              <div class="text-xs uppercase tracking-wide text-[var(--muted-foreground)]">Post-Quantum (1,088 B)</div>
+              <div class="font-semibold font-mono">ML-KEM-768</div>
+              <div id="state-mlkem" class="text-xs font-medium"></div>
+            </div>
+            <div id="box-hkdf" class="rounded-lg border border-[var(--border)] p-3.5 space-y-1">
+              <div class="text-xs uppercase tracking-wide text-[var(--muted-foreground)]">HKDF-SHA256 → AES-256-GCM</div>
+              <div class="font-semibold font-mono">Final Session Key</div>
+              <div id="state-hkdf" class="text-xs font-semibold"></div>
+            </div>
+          </div>
+
+          <div id="hybrid-summary" class="text-sm rounded-lg px-3.5 py-2.5 border border-[var(--border)] bg-[var(--background)]"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ---- Helper to read live CSS theme tokens ----
+    function tok(name, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    }
+
+    // ---- Accessible Tabs with Arrow-Key Navigation ----
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function activateTab(selectedTab, moveFocus = false) {
+      tabs.forEach((tab, idx) => {
+        const isActive = tab === selectedTab;
+        tab.setAttribute('aria-selected', String(isActive));
+        tab.tabIndex = isActive ? 0 : -1;
+        panels[idx].hidden = !isActive;
+      });
+      if (moveFocus) selectedTab.focus();
+      if (selectedTab.id === 'tab-lattice') {
+        drawLattice();
+        drawLweClock();
+      }
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activateTab(tab));
+      tab.addEventListener('keydown', (e) => {
+        let next = -1;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next !== -1) {
+          e.preventDefault();
+          activateTab(tabs[next], true);
+        }
+      });
+    });
+
+    // ---- 1. Shor's Period-Finding Visualizer ----
+    function gcd(a, b) {
+      while (b !== 0) [a, b] = [b, a % b];
+      return Math.abs(a);
+    }
+    function modPow(base, exp, mod) {
+      let res = 1;
+      base %= mod;
+      while (exp > 0) {
+        if (exp % 2 === 1) res = (res * base) % mod;
+        base = (base * base) % mod;
+        exp = Math.floor(exp / 2);
+      }
+      return res;
+    }
+
+    const shorN = document.getElementById('shor-n');
+    const shorA = document.getElementById('shor-a');
+    const shorResult = document.getElementById('shor-result');
+    const shorSvg = document.getElementById('shor-svg');
+
+    function populateShorBases() {
+      const n = Number(shorN.value);
+      shorA.innerHTML = '';
+      const good = [];
+      for (let a = 2; a < n && good.length < 10; a++) {
+        if (gcd(a, n) === 1) good.push(a);
+      }
+      good.forEach((a) => {
+        const opt = document.createElement('option');
+        opt.value = String(a);
+        opt.textContent = String(a);
+        shorA.appendChild(opt);
+      });
+      if (good.includes(2)) shorA.value = '2';
+      renderShor();
+    }
+
+    function renderShor() {
+      const n = Number(shorN.value);
+      const a = Number(shorA.value);
+      const seq = [1];
+      let cur = 1;
+      let r = 0;
+      for (let x = 1; x <= 40; x++) {
+        cur = (cur * a) % n;
+        seq.push(cur);
+        if (r === 0 && cur === 1) r = x;
+      }
+
+      let msg = `Period r = ${r}  (${a}^${r} mod ${n} = 1). `;
+      if (r > 0 && r % 2 === 0) {
+        const half = modPow(a, r / 2, n);
+        if (half !== n - 1) {
+          const f1 = gcd(half - 1, n);
+          const f2 = gcd(half + 1, n);
+          if (f1 > 1 && f1 < n) {
+            msg += `Even r → gcd(${half} ± 1, ${n}) = FACTORS (${f1}, ${f2})!`;
+          } else {
+            msg += `Try another base 'a' for non-trivial factors.`;
+          }
+        } else {
+          msg += `a^(r/2) ≡ -1 (mod n) — Shor picks another base 'a'.`;
+        }
+      } else {
+        msg += `Odd period r — Shor picks another base 'a' (succeeds ≥50% per try!).`;
+      }
+      shorResult.textContent = msg;
+
+      const W = 640, H = 220, padL = 42, padR = 16, padT = 20, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxSteps = Math.min(24, Math.max(12, r * 2 + 2));
+      const xs = (x) => padL + (x / maxSteps) * plotW;
+      const ys = (y) => padT + plotH - (y / n) * plotH;
+
+      const cBorder = tok('--border', '#888');
+      const cMuted = tok('--muted-foreground', '#666');
+      const cPrimary = tok('--primary', '#3b82f6');
+      const cAccent = tok('--accent', '#10b981');
+
+      let points = '';
+      let circles = '';
+      for (let x = 0; x <= maxSteps; x++) {
+        const y = seq[x] ?? modPow(a, x, n);
+        const cx = xs(x), cy = ys(y);
+        points += `${cx.toFixed(1)},${cy.toFixed(1)} `;
+        const isHit = x > 0 && r > 0 && x % r === 0;
+        circles += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isHit ? 5.5 : 3.5}" fill="${isHit ? cAccent : cPrimary}" />`;
+        if (x % 2 === 0 || maxSteps <= 14) {
+          circles += `<text x="${cx.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="${cMuted}">${x}</text>`;
+        }
+      }
+
+      let periodBand = '';
+      if (r > 0 && r <= maxSteps) {
+        const rx = xs(r);
+        periodBand = `<line x1="${rx}" y1="${padT}" x2="${rx}" y2="${padT + plotH}" stroke="${cAccent}" stroke-dasharray="4 4" stroke-width="1.5" />
+          <text x="${rx}" y="${padT - 5}" text-anchor="middle" font-size="12" font-weight="600" fill="${cAccent}">r = ${r}</text>`;
+      }
+
+      shorSvg.innerHTML = `
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="${cBorder}" />
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="${cBorder}" />
+        <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" font-size="11" fill="${cMuted}">${n}</text>
+        <text x="${padL - 8}" y="${padT + plotH}" text-anchor="end" font-size="11" fill="${cMuted}">0</text>
+        <text x="${W / 2}" y="${H - 0}" text-anchor="middle" font-size="11" fill="${cMuted}">exponent x</text>
+        ${periodBand}
+        <polyline fill="none" stroke="${cPrimary}" stroke-width="2" points="${points}" opacity="0.8" />
+        ${circles}
+      `;
+    }
+
+    shorN.addEventListener('change', populateShorBases);
+    shorA.addEventListener('change', renderShor);
+    populateShorBases();
+
+    // ---- 2A. 2D Lattice Good vs Bad Basis ----
+    const canvas = document.getElementById('lattice-canvas');
+    const ctx = canvas.getContext('2d');
+    const btnGood = document.getElementById('basis-good');
+    const btnBad = document.getElementById('basis-bad');
+    const latticeReadout = document.getElementById('lattice-readout');
+
+    let useBadBasis = false;
+    let targetPoint = { x: 2.35, y: 1.65 }; // lattice coords
+
+    function setBasis(bad) {
+      useBadBasis = bad;
+      btnGood.className = bad
+        ? 'text-xs px-3 py-1.5 rounded-md font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer'
+        : 'text-xs px-3 py-1.5 rounded-md font-medium border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+      btnBad.className = bad
+        ? 'text-xs px-3 py-1.5 rounded-md font-medium border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+        : 'text-xs px-3 py-1.5 rounded-md font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer';
+      drawLattice();
+    }
+    btnGood.addEventListener('click', () => setBasis(false));
+    btnBad.addEventListener('click', () => setBasis(true));
+
+    function drawLattice() {
+      const W = canvas.width, H = canvas.height;
+      const scale = 36;
+      const ox = W * 0.42, oy = H * 0.62;
+      const toPx = (x, y) => [ox + x * scale, oy - y * scale];
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = tok('--background', '#111');
+      ctx.fillRect(0, 0, W, H);
+
+      const cDot = tok('--muted-foreground', '#888');
+      const cPrimary = tok('--primary', '#3b82f6');
+      const cAccent = tok('--accent', '#10b981');
+      const cWarn = tok('--warning', '#f59e0b');
+      const cErr = tok('--error', '#ef4444');
+
+      // Draw regular lattice dots (integer grid)
+      for (let i = -5; i <= 7; i++) {
+        for (let j = -4; j <= 5; j++) {
+          const [px, py] = toPx(i, j);
+          ctx.beginPath();
+          ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = cDot;
+          ctx.fill();
+        }
+      }
+
+      // Basis vectors (same determinant = 1 -> EXACT same lattice!)
+      const b1 = useBadBasis ? [1, 0] : [1, 0];
+      const b2 = useBadBasis ? [3, 1] : [0, 1];
+      const color = useBadBasis ? cWarn : cAccent;
+
+      function drawArrow(x, y, label) {
+        const [x0, y0] = toPx(0, 0);
+        const [x1, y1] = toPx(x, y);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x1, y1, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.font = 'bold 12px monospace';
+        ctx.fillText(label, x1 + 6, y1 - 4);
+      }
+
+      drawArrow(b1[0], b1[1], 'b₁');
+      drawArrow(b2[0], b2[1], 'b₂');
+
+      // Babai's nearest-plane rounding with current basis
+      // Solve target = u*b1 + v*b2
+      const det = b1[0] * b2[1] - b1[1] * b2[0];
+      const u = (targetPoint.x * b2[1] - targetPoint.y * b2[0]) / det;
+      const v = (b1[0] * targetPoint.y - b1[1] * targetPoint.x) / det;
+      const ru = Math.round(u), rv = Math.round(v);
+      const guess = { x: ru * b1[0] + rv * b2[0], y: ru * b1[1] + rv * b2[1] };
+      const trueNearest = { x: Math.round(targetPoint.x), y: Math.round(targetPoint.y) };
+
+      const [tx, ty] = toPx(targetPoint.x, targetPoint.y);
+      const [gx, gy] = toPx(guess.x, guess.y);
+      const [nx, ny] = toPx(trueNearest.x, trueNearest.y);
+
+      const err = Math.hypot(guess.x - targetPoint.x, guess.y - targetPoint.y).toFixed(2);
+      const exact = guess.x === trueNearest.x && guess.y === trueNearest.y;
+
+      // Dashed line from target to rounded guess
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(gx, gy);
+      ctx.strokeStyle = exact ? cAccent : cErr;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // True nearest ring
+      ctx.beginPath();
+      ctx.arc(nx, ny, 7, 0, Math.PI * 2);
+      ctx.strokeStyle = cAccent;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Guess dot
+      ctx.beginPath();
+      ctx.arc(gx, gy, 5, 0, Math.PI * 2);
+      ctx.fillStyle = exact ? cAccent : cErr;
+      ctx.fill();
+
+      // Target X
+      ctx.beginPath();
+      ctx.arc(tx, ty, 5, 0, Math.PI * 2);
+      ctx.fillStyle = cPrimary;
+      ctx.fill();
+      ctx.font = '11px monospace';
+      ctx.fillStyle = tok('--foreground', '#fff');
+      ctx.fillText('target', tx + 8, ty + 4);
+
+      latticeReadout.textContent = exact
+        ? `Good! Rounded to nearest lattice dot (${guess.x}, ${guess.y}), dist=${err}.`
+        : `Missed! Bad basis rounded to (${guess.x}, ${guess.y}), dist=${err} (true nearest is ${trueNearest.x}, ${trueNearest.y}).`;
+    }
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = canvas.width / rect.width;
+      const sy = canvas.height / rect.height;
+      const px = (e.clientX - rect.left) * sx;
+      const py = (e.clientY - rect.top) * sy;
+      const scale = 36, ox = canvas.width * 0.42, oy = canvas.height * 0.62;
+      targetPoint = { x: (px - ox) / scale, y: (oy - py) / scale };
+      drawLattice();
+    });
+
+    // ---- 2B. LWE Mod-97 Clock ----
+    let lweBit = 0;
+    const lweNoise = document.getElementById('lwe-noise');
+    const lweNoiseVal = document.getElementById('lwe-noise-val');
+    const lweClock = document.getElementById('lwe-clock');
+    const lweStatus = document.getElementById('lwe-status');
+    const lweB0 = document.getElementById('lwe-bit-0');
+    const lweB1 = document.getElementById('lwe-bit-1');
+
+    function setLweBit(b) {
+      lweBit = b;
+      lweB0.className = b === 0
+        ? 'px-3 py-1 rounded-md border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-mono cursor-pointer'
+        : 'px-3 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono cursor-pointer';
+      lweB1.className = b === 1
+        ? 'px-3 py-1 rounded-md border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-mono cursor-pointer'
+        : 'px-3 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono cursor-pointer';
+      drawLweClock();
+    }
+    lweB0.addEventListener('click', () => setLweBit(0));
+    lweB1.addEventListener('click', () => setLweBit(1));
+    lweNoise.addEventListener('input', drawLweClock);
+
+    function drawLweClock() {
+      const q = 97, half = 48;
+      const noise = Number(lweNoise.value);
+      lweNoiseVal.textContent = noise >= 0 ? `+${noise}` : String(noise);
+      const target = lweBit === 0 ? 0 : half;
+      const val = ((target + noise) % q + q) % q;
+      const dist0 = Math.min(val, q - val);
+      const distHalf = Math.abs(val - half);
+      const decoded = dist0 < distHalf ? 0 : 1;
+      const ok = decoded === lweBit;
+
+      const cx = 120, cy = 110, r = 74;
+      const angle = (v) => (v / q) * Math.PI * 2 - Math.PI / 2;
+      const pt = (v, rad = r) => [cx + Math.cos(angle(v)) * rad, cy + Math.sin(angle(v)) * rad];
+      const [vx, vy] = pt(val);
+      const [tx0, ty0] = pt(0, r + 17);
+      const [tx1, ty1] = pt(half, r + 17);
+
+      const cBorder = tok('--border', '#888');
+      const cAccent = tok('--accent', '#10b981');
+      const cErr = tok('--error', '#ef4444');
+      const cMuted = tok('--muted-foreground', '#666');
+
+      lweClock.innerHTML = `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${cBorder}" stroke-width="2" />
+        <line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="${cBorder}" stroke-dasharray="3 3" opacity="0.5" />
+        <circle cx="${cx}" cy="${cy - r}" r="4.5" fill="${cAccent}" />
+        <text x="${tx0}" y="${ty0}" text-anchor="middle" font-size="12" font-weight="600" fill="${cAccent}">0 (bit 0)</text>
+        <circle cx="${pt(half)[0].toFixed(1)}" cy="${pt(half)[1].toFixed(1)}" r="4.5" fill="${cAccent}" />
+        <text x="${tx1}" y="${ty1 + 6}" text-anchor="middle" font-size="12" font-weight="600" fill="${cAccent}">48 (bit 1)</text>
+        <line x1="${cx}" y1="${cy}" x2="${vx.toFixed(1)}" y2="${vy.toFixed(1)}" stroke="${ok ? cAccent : cErr}" stroke-width="3" />
+        <circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="6" fill="${ok ? cAccent : cErr}" />
+        <text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="12" font-family="monospace" fill="${cMuted}">val=${val}</text>
+      `;
+
+      lweStatus.textContent = ok
+        ? `OK! diff=${val} mod 97 → closer to ${decoded === 0 ? 0 : 48} → decoded bit ${decoded}.`
+        : `ERROR! Noise overflowed past q/4 (24) → diff=${val} decoded as ${decoded} instead of ${lweBit}!`;
+    }
+
+    // ---- 3. Interactive Merkle Tree ----
+    const merkleButtons = document.getElementById('merkle-buttons');
+    const merkleSvg = document.getElementById('merkle-svg');
+    const merkleInfo = document.getElementById('merkle-info');
+    let selectedLeaf = 3;
+
+    const labels = [
+      ['Root'],
+      ['H(0..3)', 'H(4..7)'],
+      ['H01', 'H23', 'H45', 'H67'],
+      ['PK0', 'PK1', 'PK2', 'PK3', 'PK4', 'PK5', 'PK6', 'PK7'],
+    ];
+
+    function buildMerkleButtons() {
+      merkleButtons.innerHTML = '';
+      for (let i = 0; i < 8; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = `PK${i}`;
+        b.className = 'text-xs font-mono px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer ' +
+          (i === selectedLeaf
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]');
+        b.addEventListener('click', () => {
+          selectedLeaf = i;
+          buildMerkleButtons();
+          renderMerkle();
+        });
+        merkleButtons.appendChild(b);
+      }
+    }
+
+    function renderMerkle() {
+      const pathNodes = new Set();
+      const siblingNodes = new Set();
+      const siblingNames = [];
+      let idx = selectedLeaf;
+      for (let lvl = 3; lvl > 0; lvl--) {
+        pathNodes.add(`${lvl}:${idx}`);
+        const sib = idx % 2 === 0 ? idx + 1 : idx - 1;
+        siblingNodes.add(`${lvl}:${sib}`);
+        siblingNames.push(labels[lvl][sib]);
+        idx = Math.floor(idx / 2);
+      }
+      pathNodes.add('0:0');
+
+      const yPos = [32, 92, 152, 212];
+      const W = 640;
+      const xPos = (lvl, i) => ((i + 0.5) / labels[lvl].length) * (W - 40) + 20;
+
+      const cBorder = tok('--border', '#666');
+      const cPrimary = tok('--primary', '#3b82f6');
+      const cWarn = tok('--warning', '#f59e0b');
+      const cCard = tok('--card', '#222');
+      const cFg = tok('--foreground', '#fff');
+      const cPrimaryFg = tok('--primary-foreground', '#fff');
+
+      let lines = '';
+      let nodes = '';
+      for (let lvl = 0; lvl < 3; lvl++) {
+        for (let i = 0; i < labels[lvl].length; i++) {
+          const [px, py] = [xPos(lvl, i), yPos[lvl]];
+          for (const child of [i * 2, i * 2 + 1]) {
+            const [cx, cy] = [xPos(lvl + 1, child), yPos[lvl + 1]];
+            const onPath = pathNodes.has(`${lvl + 1}:${child}`);
+            lines += `<line x1="${px}" y1="${py}" x2="${cx}" y2="${cy}" stroke="${onPath ? cPrimary : cBorder}" stroke-width="${onPath ? 2.5 : 1.2}" />`;
+          }
+        }
+      }
+
+      for (let lvl = 0; lvl < 4; lvl++) {
+        for (let i = 0; i < labels[lvl].length; i++) {
+          const key = `${lvl}:${i}`;
+          const [x, y] = [xPos(lvl, i), yPos[lvl]];
+          const isPath = pathNodes.has(key);
+          const isSib = siblingNodes.has(key);
+          const fill = isPath ? cPrimary : (isSib ? cWarn : cCard);
+          const textColor = isPath ? cPrimaryFg : (isSib ? '#111' : cFg);
+          const rw = lvl === 1 ? 66 : (lvl === 0 ? 56 : 46);
+          nodes += `
+            <rect x="${x - rw / 2}" y="${y - 14}" width="${rw}" height="28" rx="6" fill="${fill}" stroke="${isPath ? cPrimary : (isSib ? cWarn : cBorder)}" stroke-width="1.5" />
+            <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-family="monospace" font-weight="${isPath || isSib ? 700 : 400}" fill="${textColor}">${labels[lvl][i]}</text>
+          `;
+        }
+      }
+
+      merkleSvg.innerHTML = lines + nodes;
+      merkleInfo.textContent = `Signing with PK${selectedLeaf}: attach ONLY ${siblingNames.join(' → ')} (3 sibling hashes) to verify back to Root!`;
+    }
+
+    buildMerkleButtons();
+    renderMerkle();
+
+    // ---- 4. Hybrid Security Simulator ----
+    const chkX = document.getElementById('break-x25519');
+    const chkM = document.getElementById('break-mlkem');
+    const stateX = document.getElementById('state-x25519');
+    const stateM = document.getElementById('state-mlkem');
+    const stateH = document.getElementById('state-hkdf');
+    const boxX = document.getElementById('box-x25519');
+    const boxM = document.getElementById('box-mlkem');
+    const boxH = document.getElementById('box-hkdf');
+    const hybridSummary = document.getElementById('hybrid-summary');
+
+    function updateHybrid() {
+      const bx = chkX.checked;
+      const bm = chkM.checked;
+      const safe = !(bx && bm);
+
+      stateX.textContent = bx ? 'COMPROMISED' : 'INTACT';
+      stateX.style.color = bx ? 'var(--error)' : 'var(--success)';
+      boxX.style.borderColor = bx ? 'var(--error)' : 'var(--success)';
+
+      stateM.textContent = bm ? 'COMPROMISED' : 'INTACT';
+      stateM.style.color = bm ? 'var(--error)' : 'var(--success)';
+      boxM.style.borderColor = bm ? 'var(--error)' : 'var(--success)';
+
+      stateH.textContent = safe ? 'PROTECTED' : 'BROKEN';
+      stateH.style.color = safe ? 'var(--success)' : 'var(--error)';
+      boxH.style.borderColor = safe ? 'var(--success)' : 'var(--error)';
+
+      if (!bx && !bm) {
+        hybridSummary.textContent = 'Both layers are strong. An attacker faces classical AND quantum-resistant defenses simultaneously.';
+      } else if (bx && !bm) {
+        hybridSummary.textContent = 'Even though a quantum computer broke X25519, ML-KEM-768 keeps the HKDF-derived AES-256-GCM key completely secret!';
+      } else if (!bx && bm) {
+        hybridSummary.textContent = 'Even though a hypothetical math flaw broke ML-KEM-768, battle-tested X25519 still protects your session key!';
+      } else {
+        hybridSummary.textContent = 'Only when BOTH independent algorithms are broken together can an attacker recover the final AES-256-GCM session key.';
+      }
+    }
+
+    chkX.addEventListener('change', updateHybrid);
+    chkM.addEventListener('change', updateHybrid);
+    updateHybrid();
+
+    // Redraw canvas/SVGs live on theme change
+    window.addEventListener('themechange', () => {
+      renderShor();
+      drawLattice();
+      drawLweClock();
+      renderMerkle();
+    });
+  </script>
+</body>
+</html>

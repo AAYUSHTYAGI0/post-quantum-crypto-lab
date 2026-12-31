@@ -41,6 +41,8 @@ python3 labs/01_rsa_and_quantum_threat.py
 python3 labs/02_toy_lwe_encryption.py
 python3 labs/03_hash_signatures_lamport.py
 python3 labs/04_merkle_tree_signatures.py
+python3 labs/07_polynomial_rings_ntt.py
+python3 labs/08_code_based_hqc_intuition.py
 ```
 
 ### 2. Run Real NIST PQC Labs (FIPS 203 & FIPS 204)
@@ -75,14 +77,19 @@ post-quantum-crypto-lab/
 │   ├── 01_classical_vs_quantum.md
 │   ├── 02_lattices_and_lwe.md
 │   ├── 03_hash_and_code_based.md
-│   └── 04_migration_and_2026_guide.md
+│   ├── 04_migration_and_2026_guide.md
+│   └── 05_polynomial_rings_and_ntt.md
 ├── labs/
 │   ├── 01_rsa_and_quantum_threat.py
 │   ├── 02_toy_lwe_encryption.py
 │   ├── 03_hash_signatures_lamport.py
 │   ├── 04_merkle_tree_signatures.py
 │   ├── 05_real_nist_mlkem_mldsa.py
-│   └── 06_hybrid_key_exchange.py
+│   ├── 06_hybrid_key_exchange.py
+│   ├── 07_polynomial_rings_ntt.py
+│   └── 08_code_based_hqc_intuition.py
+├── visuals/
+│   └── pqc_interactive_lab.html
 ├── tools/
 │   └── crypto_inventory_scanner.py
 └── tests/

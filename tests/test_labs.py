@@ -83,6 +83,28 @@ class TestPQCLabs(unittest.TestCase):
         self.assertEqual(bob_key, alice_key)
         self.assertEqual(recovered, payload)
 
+    def test_lab07_polynomial_rings_ntt(self):
+        mod = load_module("labs/07_polynomial_rings_ntt.py", "lab07")
+        n, q, psi = 8, 17, 3
+        a = [1, 2, 0, 3, 1, 0, 2, 1]
+        b = [3, 1, 2, 0, 1, 2, 0, 1]
+        school = mod.poly_mul_schoolbook(a, b, q)
+        ntt_a = mod.ntt_negacyclic(a, q, psi)
+        ntt_b = mod.ntt_negacyclic(b, q, psi)
+        via_ntt = mod.intt_negacyclic([(x * y) % q for x, y in zip(ntt_a, ntt_b)], q, psi)
+        self.assertEqual(school, via_ntt)
+
+    def test_lab08_code_based_hamming(self):
+        mod = load_module("labs/08_code_based_hqc_intuition.py", "lab08")
+        for row in mod.G:
+            self.assertEqual(mod.hamming_syndrome(row), [0, 0, 0])
+        msg = [1, 0, 1, 1]
+        for flip_idx in range(7):
+            _, ct, _ = mod.encrypt_toy_mceliece(msg, flip_index=flip_idx)
+            decoded, found_idx, _ = mod.hamming_decode(ct)
+            self.assertEqual(decoded, msg)
+            self.assertEqual(found_idx, flip_idx)
+
     def test_inventory_scanner(self):
         mod = load_module("tools/crypto_inventory_scanner.py", "scanner")
         with tempfile.TemporaryDirectory() as tmp:
