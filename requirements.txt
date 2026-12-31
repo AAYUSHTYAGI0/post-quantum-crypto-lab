@@ -1,0 +1,3 @@
+# Labs 01-04 and tools/crypto_inventory_scanner.py use ONLY the Python standard library.
+# Labs 05-06 run real NIST FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA) via cryptography:
+cryptography>=50.0.2

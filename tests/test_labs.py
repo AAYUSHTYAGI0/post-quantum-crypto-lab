@@ -1,0 +1,96 @@
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def load_module(rel_path: str, name: str):
+    path = ROOT / rel_path
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    import sys
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class TestPQCLabs(unittest.TestCase):
+    def test_lab01_rsa_and_shor_simulation(self):
+        mod = load_module("labs/01_rsa_and_quantum_threat.py", "lab01")
+        pub, priv = mod.rsa_keygen(61, 53, e=17)
+        ct = mod.rsa_encrypt(123, pub)
+        self.assertEqual(mod.rsa_decrypt(ct, priv), 123)
+
+        f1, f2, _, _ = mod.shor_factor_simulation(pub[1], a=2)
+        self.assertEqual({f1, f2}, {61, 53})
+
+    def test_lab02_toy_lwe_roundtrip(self):
+        mod = load_module("labs/02_toy_lwe_encryption.py", "lab02")
+        params = mod.LWEParams(m=12, n=6, q=97, noise_bound=1)
+        # Try a few keys in case random tiny error hits a rare wrap-around
+        success = False
+        for _ in range(5):
+            pub, sk = mod.lwe_keygen(params)
+            cts = mod.lwe_encrypt_message("HI", pub, params)
+            if mod.lwe_decrypt_message(cts, sk, params) == "HI":
+                success = True
+                break
+        self.assertTrue(success)
+
+    def test_lab03_lamport_and_reuse_attack(self):
+        mod = load_module("labs/03_hash_signatures_lamport.py", "lab03")
+        sk, pk = mod.lamport_keygen(256)
+        msg = b"test message"
+        sig = mod.lamport_sign(msg, sk)
+        self.assertTrue(mod.lamport_verify(msg, sig, pk))
+        self.assertFalse(mod.lamport_verify(b"tampered", sig, pk))
+
+        forged, leaked, _ = mod.demonstrate_key_reuse_attack(num_bits=16)
+        self.assertTrue(forged)
+        self.assertGreater(leaked, 0)
+
+    def test_lab04_merkle_tree_signatures(self):
+        mod = load_module("labs/04_merkle_tree_signatures.py", "lab04")
+        scheme = mod.MerkleSignatureScheme(num_leaves=4)
+        for i in range(4):
+            msg = f"msg-{i}".encode()
+            sig = scheme.sign(msg)
+            self.assertTrue(scheme.verify(msg, sig, scheme.root))
+            self.assertFalse(scheme.verify(b"bad", sig, scheme.root))
+        with self.assertRaises(RuntimeError):
+            scheme.sign(b"overflow")
+
+    def test_lab05_real_nist_benchmarks(self):
+        mod = load_module("labs/05_real_nist_mlkem_mldsa.py", "lab05")
+        kem_rows = mod.benchmark_key_exchange(rounds=2)
+        self.assertEqual(len(kem_rows), 3)
+        self.assertEqual(kem_rows[1]["pub_bytes"], 1184)  # ML-KEM-768
+        self.assertEqual(kem_rows[1]["wire_bytes"], 1088)
+
+        sig_rows = mod.benchmark_signatures(rounds=2)
+        self.assertEqual(len(sig_rows), 5)
+        self.assertEqual(sig_rows[3]["pub_bytes"], 1952)  # ML-DSA-65
+
+    def test_lab06_hybrid_key_exchange(self):
+        mod = load_module("labs/06_hybrid_key_exchange.py", "lab06")
+        x_sk, m_sk, bundle = mod.alice_generate_bundle()
+        payload = b"quantum-safe secret payload"
+        env, bob_key = mod.bob_encrypt(payload, bundle)
+        recovered, alice_key = mod.alice_decrypt(env, x_sk, m_sk)
+        self.assertEqual(bob_key, alice_key)
+        self.assertEqual(recovered, payload)
+
+    def test_inventory_scanner(self):
+        mod = load_module("tools/crypto_inventory_scanner.py", "scanner")
+        with tempfile.TemporaryDirectory() as tmp:
+            sample = Path(tmp) / "app.py"
+            sample.write_text("key = ec.generate_private_key(ec.SECP256R1())\n", encoding="utf-8")
+            findings = mod.scan_path(sample)
+            self.assertTrue(any(f.severity == "HIGH" for f in findings))
+
+
+if __name__ == "__main__":
+    unittest.main()
