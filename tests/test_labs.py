@@ -105,6 +105,28 @@ class TestPQCLabs(unittest.TestCase):
             self.assertEqual(decoded, msg)
             self.assertEqual(found_idx, flip_idx)
 
+    def test_lab09_mldsa_fiat_shamir_aborts(self):
+        mod = load_module("labs/09_mldsa_fiat_shamir_aborts.py", "lab09")
+        params = mod.ToyMLDSAParams()
+        pub, priv = mod.keygen(params)
+        msg = b"unit-test-mldsa-message"
+        z, c, attempts = mod.sign(msg, pub, priv, params)
+        self.assertGreaterEqual(attempts, 1)
+        self.assertTrue(mod.verify(msg, (z, c), pub, params))
+        self.assertFalse(mod.verify(b"tampered", (z, c), pub, params))
+
+        stats = mod.demonstrate_leakage_vs_abort(samples=2000)
+        self.assertGreater(abs(stats["no_abort_mean"]), 2.5)
+        self.assertLess(abs(stats["with_abort_mean"]), 1.2)
+
+    def test_lab10_pqc_mtls_chat(self):
+        mod = load_module("labs/10_pqc_tls_chat.py", "lab10")
+        result = mod.run_demo()
+        self.assertTrue(result["transcript_match"])
+        self.assertTrue(result["rogue_rejected"])
+        self.assertIn("ML-DSA-65", result["server_received"])
+        self.assertIn("ACK from chat.pqc.local", result["client_received"])
+
     def test_inventory_scanner(self):
         mod = load_module("tools/crypto_inventory_scanner.py", "scanner")
         with tempfile.TemporaryDirectory() as tmp:

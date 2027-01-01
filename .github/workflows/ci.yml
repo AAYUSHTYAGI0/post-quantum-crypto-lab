@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run unit test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Smoke-run labs and inventory scanner
+        run: |
+          python labs/01_rsa_and_quantum_threat.py
+          python labs/02_toy_lwe_encryption.py
+          python labs/03_hash_signatures_lamport.py
+          python labs/04_merkle_tree_signatures.py
+          python labs/05_real_nist_mlkem_mldsa.py
+          python labs/06_hybrid_key_exchange.py
+          python labs/07_polynomial_rings_ntt.py
+          python labs/08_code_based_hqc_intuition.py
+          python labs/09_mldsa_fiat_shamir_aborts.py
+          python labs/10_pqc_tls_chat.py --mode demo
+          python tools/crypto_inventory_scanner.py .

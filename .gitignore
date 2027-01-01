@@ -6,3 +6,4 @@ venv/
 .env
 .DS_Store
 *.log
+.pqc_demo_certs/
